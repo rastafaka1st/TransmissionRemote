@@ -15,6 +15,8 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.common.primitives.Ints;
+
+import me.zhanghai.android.fastscroll.FastScrollerBuilder;
 import com.octo.android.robospice.persistence.exception.SpiceException;
 import com.octo.android.robospice.request.listener.RequestListener;
 
@@ -73,6 +75,7 @@ public class DirectoryFragment extends Fragment implements DirectoryAdapter.OnIt
         }
 
         adapter = new DirectoryAdapter(getContext(), dir, files, fileStats, this);
+        adapter.setShowFilePath(parentFragment.isSearchMode());
     }
 
     @Override
@@ -85,6 +88,10 @@ public class DirectoryFragment extends Fragment implements DirectoryAdapter.OnIt
         recyclerView.addItemDecoration(new DividerItemDecoration(getContext()));
         recyclerView.setItemAnimator(null);
         recyclerView.setAdapter(adapter);
+        new FastScrollerBuilder(recyclerView)
+                .useMd2Style()
+                .setPopupTextProvider(adapter)
+                .build();
 
         return view;
     }

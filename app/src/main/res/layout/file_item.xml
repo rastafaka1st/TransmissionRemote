@@ -42,6 +42,16 @@
                     android:textColor="@{dir != null ? @color/text_primary : @color/text_secondary}"
                     android:textStyle="bold"
                     android:text="@{dir != null ? dir.name : file.name}"/>
+                <TextView android:id="@+id/path_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginRight="@dimen/default_text_margin_small"
+                    android:layout_marginBottom="@dimen/default_text_margin_small"
+                    android:textSize="@dimen/tr_abc_text_size_body_2_material"
+                    android:textColor="?android:attr/textColorSecondary"
+                    android:ellipsize="start"
+                    android:singleLine="true"
+                    android:visibility="gone"/>
                 <TextView android:id="@+id/stats_text"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

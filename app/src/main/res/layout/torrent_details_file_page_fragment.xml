@@ -1,8 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
+    <LinearLayout
+        android:id="@+id/search_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingLeft="@dimen/default_text_margin"
+        android:paddingRight="@dimen/default_padding_small">
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/ic_search"
+            android:importantForAccessibility="no"
+            app:tint="?android:textColorSecondary" />
+        <EditText
+            android:id="@+id/search_edit"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginLeft="@dimen/default_text_margin_small"
+            android:background="@android:color/transparent"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp"
+            android:hint="@string/files_search_hint"
+            android:inputType="text"
+            android:imeOptions="actionSearch"
+            android:maxLines="1"
+            android:saveEnabled="false"
+            android:importantForAutofill="no" />
+        <ImageButton
+            android:id="@+id/search_clear"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:src="@android:drawable/ic_menu_close_clear_cancel"
+            android:contentDescription="@string/files_search_clear"
+            android:visibility="gone"
+            app:tint="?android:textColorSecondary" />
+    </LinearLayout>
+    <TextView
+        android:id="@+id/search_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingLeft="@dimen/default_text_margin"
+        android:paddingRight="@dimen/default_text_margin"
+        android:paddingBottom="@dimen/default_padding_small"
+        android:textColor="?android:attr/textColorSecondary"
+        android:visibility="gone" />
     <net.yupol.transmissionremote.app.torrentdetails.BreadcrumbView android:id="@+id/breadcrumb_view"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"/>

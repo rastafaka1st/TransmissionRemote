@@ -5,10 +5,19 @@ import static org.apache.commons.lang3.ArrayUtils.isNotEmpty;
 
 import android.content.Context;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.TextView;
 
 import androidx.annotation.AnimRes;
 import androidx.annotation.NonNull;
@@ -20,9 +29,13 @@ import net.yupol.transmissionremote.app.ProgressbarFragment;
 import net.yupol.transmissionremote.app.R;
 import net.yupol.transmissionremote.app.TransmissionRemote;
 import net.yupol.transmissionremote.app.model.Dir;
+import net.yupol.transmissionremote.app.model.json.File;
 import net.yupol.transmissionremote.app.model.json.TorrentInfo;
 import net.yupol.transmissionremote.app.transport.BaseSpiceActivity;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import java.util.Stack;
 
 public class FilesPageFragment extends BasePageFragment implements DirectoryFragment.OnDirectorySelectedListener {
@@ -38,6 +51,14 @@ public class FilesPageFragment extends BasePageFragment implements DirectoryFrag
     @Nullable private String[] savedPath;
     private Dir currentDir;
 
+    private static final long SEARCH_DEBOUNCE_MS = 250;
+    private EditText searchEdit;
+    private ImageButton searchClearButton;
+    private TextView searchStatusText;
+    private boolean searchMode;
+    private final Handler searchHandler = new Handler(Looper.getMainLooper());
+    private final Runnable searchRunnable = this::applySearch;
+
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         super.onCreateView(inflater, container, savedInstanceState);
@@ -52,6 +73,35 @@ public class FilesPageFragment extends BasePageFragment implements DirectoryFrag
             breadcrumbView.setPath(path);
             showDirectory(path.peek(), AnimationDirection.LEFT_TO_RIGHT);
         });
+
+        searchMode = false;
+        searchEdit = view.findViewById(R.id.search_edit);
+        searchClearButton = view.findViewById(R.id.search_clear);
+        searchStatusText = view.findViewById(R.id.search_status);
+        searchEdit.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                searchClearButton.setVisibility(s.length() > 0 ? View.VISIBLE : View.GONE);
+                searchHandler.removeCallbacks(searchRunnable);
+                searchHandler.postDelayed(searchRunnable, SEARCH_DEBOUNCE_MS);
+            }
+        });
+        searchEdit.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                searchHandler.removeCallbacks(searchRunnable);
+                applySearch();
+                hideKeyboard();
+                return true;
+            }
+            return false;
+        });
+        searchClearButton.setOnClickListener(v -> searchEdit.setText(""));
 
         if (savedInstanceState != null) {
             savedPath = savedInstanceState.getStringArray(KEY_PATH);
@@ -84,6 +134,7 @@ public class FilesPageFragment extends BasePageFragment implements DirectoryFrag
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        searchHandler.removeCallbacks(searchRunnable);
         viewCreated = false;
     }
 
@@ -114,6 +165,7 @@ public class FilesPageFragment extends BasePageFragment implements DirectoryFrag
                 } else {
                     showRootDir();
                 }
+                applySearch();
             } else {
                 updateFileStats();
             }
@@ -122,6 +174,66 @@ public class FilesPageFragment extends BasePageFragment implements DirectoryFrag
 
     public Dir getCurrentDir() {
         return currentDir;
+    }
+
+    public boolean isSearchMode() {
+        return searchMode;
+    }
+
+    private void applySearch() {
+        if (!viewCreated || searchEdit == null || getTorrentInfo() == null) return;
+        String query = searchEdit.getText().toString().trim();
+
+        if (query.isEmpty()) {
+            searchStatusText.setVisibility(View.GONE);
+            breadcrumbView.setVisibility(View.VISIBLE);
+            if (searchMode) {
+                searchMode = false;
+                if (!path.isEmpty()) showDirectory(path.peek(), null);
+            }
+            return;
+        }
+
+        Dir results = searchFiles(getTorrentInfo().getFiles(), query);
+        int count = results.getFileIndices().size();
+        searchStatusText.setText(count > 0
+                ? getString(R.string.files_search_found, count)
+                : getString(R.string.files_search_nothing_found));
+        searchStatusText.setVisibility(View.VISIBLE);
+        breadcrumbView.setVisibility(View.GONE);
+        searchMode = true;
+        showDirectory(results, null);
+    }
+
+    /**
+     * Finds files whose path contains every word of the query (case-insensitive).
+     * Results are sorted by path so files from the same folder stay together.
+     */
+    private static Dir searchFiles(@Nullable File[] files, String query) {
+        Dir results = new Dir("");
+        if (files == null) return results;
+
+        String[] words = query.toLowerCase(Locale.getDefault()).split("\\s+");
+        List<Integer> matches = new ArrayList<>();
+        for (int i = 0; i < files.length; i++) {
+            String filePath = nullToEmpty(files[i].getPath()).toLowerCase(Locale.getDefault());
+            boolean matchesAll = true;
+            for (String word : words) {
+                if (!filePath.contains(word)) {
+                    matchesAll = false;
+                    break;
+                }
+            }
+            if (matchesAll) matches.add(i);
+        }
+        matches.sort((a, b) -> nullToEmpty(files[a].getPath()).compareToIgnoreCase(nullToEmpty(files[b].getPath())));
+        results.getFileIndices().addAll(matches);
+        return results;
+    }
+
+    private void hideKeyboard() {
+        InputMethodManager imm = (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (imm != null) imm.hideSoftInputFromWindow(searchEdit.getWindowToken(), 0);
     }
 
     private void restoreSavedPath() {
@@ -176,6 +288,12 @@ public class FilesPageFragment extends BasePageFragment implements DirectoryFrag
 
     @Override
     public boolean onBackPressed() {
+        if (getUserVisibleHint() && searchMode && searchEdit != null) {
+            searchEdit.setText("");
+            searchHandler.removeCallbacks(searchRunnable);
+            applySearch();
+            return true;
+        }
         if (getUserVisibleHint() && path.size() > 1) {
             path.pop();
             breadcrumbView.setPath(path);

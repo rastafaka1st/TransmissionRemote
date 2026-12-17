@@ -16,7 +16,7 @@ android {
         targetSdkVersion 33
         versionCode 91900
         versionName '0.9.19'
-        applicationId 'net.yupol.transmissionremote.app'
+        applicationId 'net.yupol.transmissionremote.app.mod'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         testInstrumentationRunnerArguments clearPackageData: 'true'
     }
@@ -27,9 +27,24 @@ android {
     kotlinOptions {
         jvmTarget = '11'
     }
+    signingConfigs {
+        // Optional fixed key (from CI secrets) so every new APK installs as an update.
+        personal {
+            def ks = System.getenv('SIGNING_KEYSTORE_FILE')
+            if (ks != null && new File(ks).exists()) {
+                storeFile file(ks)
+                storePassword System.getenv('SIGNING_STORE_PASSWORD')
+                keyAlias System.getenv('SIGNING_KEY_ALIAS')
+                keyPassword System.getenv('SIGNING_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         debug {
             manifestPlaceholders.crashlyticsEnabled = false
+            if (signingConfigs.personal.storeFile != null) {
+                signingConfig signingConfigs.personal
+            }
         }
         release {
             minifyEnabled true
@@ -103,6 +118,9 @@ dependencies {
     implementation 'com.evernote:android-job:1.4.3'
 
     implementation 'commons-io:commons-io:2.13.0'
+
+    // Fast scroll thumb for long lists
+    implementation 'me.zhanghai.android.fastscroll:library:1.3.0'
 
     // Emoji
     implementation 'com.vdurmont:emoji-java:4.0.0'

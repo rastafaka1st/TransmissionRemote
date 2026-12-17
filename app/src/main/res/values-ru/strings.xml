@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Transmission Remote</string>
+    <string name="app_name">Transmission Remote+</string>
     <string name="action_open_torrent">Открыть торрент</string>
     <string name="action_pause">Приостановить</string>
     <string name="action_pause_all_torrents">Приостановить все торренты</string>
@@ -217,4 +217,8 @@
     <string name="peers">Пиры</string>
     <string name="client_on_port">%1$s на порту %2$d</string>
     <string name="average_speed">Средняя скорость:</string>
+    <string name="files_search_hint">Поиск файлов</string>
+    <string name="files_search_clear">Очистить поиск</string>
+    <string name="files_search_found">Найдено файлов: %d</string>
+    <string name="files_search_nothing_found">Ничего не найдено</string>
 </resources>

@@ -30,13 +30,16 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-public class DirectoryAdapter extends RecyclerView.Adapter<DirectoryAdapter.ViewHolder> {
+import me.zhanghai.android.fastscroll.PopupTextProvider;
+
+public class DirectoryAdapter extends RecyclerView.Adapter<DirectoryAdapter.ViewHolder> implements PopupTextProvider {
 
     private final Context context;
     private File[] files;
     private FileStat[] fileStats;
     private final Dir currentDir;
     private final OnItemSelectedListener listener;
+    private boolean showFilePath;
 
     public DirectoryAdapter(Context context, Dir dir, File[] files, FileStat[] fileStats, OnItemSelectedListener listener) {
         this.context = context;
@@ -45,6 +48,27 @@ public class DirectoryAdapter extends RecyclerView.Adapter<DirectoryAdapter.View
         this.fileStats = fileStats;
         this.listener = listener;
         setHasStableIds(true);
+    }
+
+    /**
+     * When enabled, the folder of each file is shown under its name (used for search results).
+     */
+    public void setShowFilePath(boolean showFilePath) {
+        this.showFilePath = showFilePath;
+        notifyDataSetChanged();
+    }
+
+    @NonNull
+    @Override
+    public CharSequence getPopupText(@NonNull View view, int position) {
+        String name;
+        if (getItemViewType(position) == R.id.view_type_directory) {
+            name = getDir(position).getName();
+        } else {
+            name = getFile(position).getName();
+        }
+        if (name == null || name.isEmpty()) return "";
+        return name.substring(0, name.offsetByCodePoints(0, 1)).toUpperCase(Locale.getDefault());
     }
 
     public void setFiles(File[] files) {
@@ -76,6 +100,7 @@ public class DirectoryAdapter extends RecyclerView.Adapter<DirectoryAdapter.View
             case R.id.view_type_directory:
                 Dir dir = getDir(position);
                 holder.binding.setDir(dir);
+                holder.binding.pathText.setVisibility(View.GONE);
 
                 boolean isDirectoryCompleted = isDirectoryCompleted(dir);
                 holder.binding.checkbox.setState(isDirectoryChecked(dir));
@@ -106,6 +131,9 @@ public class DirectoryAdapter extends RecyclerView.Adapter<DirectoryAdapter.View
                 File file = getFile(position);
                 FileStat fileStat = getFileStat(position);
                 holder.binding.setFile(file);
+                String folder = showFilePath ? parentFolder(file.getPath()) : "";
+                holder.binding.pathText.setText(folder);
+                holder.binding.pathText.setVisibility(folder.isEmpty() ? View.GONE : View.VISIBLE);
 
                 boolean isFileCompleted = isFileCompleted(position);
                 holder.binding.checkbox.setChecked(isFileChecked(position));
@@ -135,6 +163,12 @@ public class DirectoryAdapter extends RecyclerView.Adapter<DirectoryAdapter.View
 
         holder.binding.icon.setImageResource(iconRes);
         holder.binding.executePendingBindings();
+    }
+
+    private static String parentFolder(String path) {
+        if (path == null) return "";
+        int idx = path.lastIndexOf('/');
+        return idx > 0 ? path.substring(0, idx) : "";
     }
 
     private boolean isFileChecked(int position) {
