@@ -221,4 +221,11 @@
     <string name="files_search_clear">Очистить поиск</string>
     <string name="files_search_found">Найдено файлов: %d</string>
     <string name="files_search_nothing_found">Ничего не найдено</string>
+    <string name="servers_backup_save">Резервная копия серверов</string>
+    <string name="servers_backup_restore">Восстановить серверы из копии</string>
+    <string name="servers_backup_saved">Резервная копия сохранена. В файле есть пароли серверов, храните его в надёжном месте.</string>
+    <string name="servers_backup_save_failed">Не удалось сохранить резервную копию</string>
+    <string name="servers_backup_restored">Восстановлено серверов: %d</string>
+    <string name="servers_backup_restore_failed">Не удалось восстановить: файл не является копией серверов или повреждён</string>
+    <string name="servers_backup_nothing_to_save">Нет серверов для сохранения</string>
 </resources>

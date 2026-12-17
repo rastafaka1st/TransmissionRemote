@@ -982,6 +982,12 @@ public class MainActivity extends BaseSpiceActivity implements TorrentUpdater.To
         torrentUpdater.scheduleUpdate(UPDATE_REQUEST_DELAY);
     }
 
+    public void openRestoreServersBackup(View view) {
+        Intent intent = new Intent(this, ServersActivity.class);
+        intent.putExtra(ServersActivity.EXTRA_START_RESTORE, true);
+        startActivity(intent);
+    }
+
     public void openAddServerActivity(View view) {
         Intent intent = new Intent(this, AddServerActivity.class);
         startActivityForResult(intent, REQUEST_CODE_SERVER_PARAMS);

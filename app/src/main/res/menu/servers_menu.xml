@@ -5,4 +5,10 @@
         android:icon="@drawable/ic_add"
         android:title="@string/add_new_server_title"
         app:showAsAction="always"/>
+    <item android:id="@+id/action_backup_servers"
+        android:title="@string/servers_backup_save"
+        app:showAsAction="never"/>
+    <item android:id="@+id/action_restore_servers"
+        android:title="@string/servers_backup_restore"
+        app:showAsAction="never"/>
 </menu>

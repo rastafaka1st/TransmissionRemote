@@ -37,4 +37,14 @@
         android:text="@string/add_server"
         android:drawableStart="@drawable/ic_add"
         android:drawableTint="?android:colorAccent" />
+    <Button android:id="@+id/restore_servers_button"
+        style="?android:attr/borderlessButtonStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/add_server_button"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="@dimen/default_text_margin"
+        android:textSize="@dimen/tr_abc_text_size_button_material"
+        android:onClick="openRestoreServersBackup"
+        android:text="@string/servers_backup_restore" />
 </RelativeLayout>

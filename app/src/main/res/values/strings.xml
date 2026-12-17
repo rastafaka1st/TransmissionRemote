@@ -320,4 +320,11 @@
     <string name="files_search_clear">Clear search</string>
     <string name="files_search_found">Files found: %d</string>
     <string name="files_search_nothing_found">Nothing found</string>
+    <string name="servers_backup_save">Back up servers</string>
+    <string name="servers_backup_restore">Restore servers from backup</string>
+    <string name="servers_backup_saved">Backup saved. The file contains server passwords, keep it in a safe place.</string>
+    <string name="servers_backup_save_failed">Could not save the backup</string>
+    <string name="servers_backup_restored">Servers restored: %d</string>
+    <string name="servers_backup_restore_failed">Could not restore: the file is not a server backup or is damaged</string>
+    <string name="servers_backup_nothing_to_save">There are no servers to back up</string>
 </resources>
