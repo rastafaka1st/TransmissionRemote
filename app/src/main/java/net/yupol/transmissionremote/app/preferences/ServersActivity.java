@@ -289,7 +289,11 @@ public class ServersActivity extends BaseActivity {
         }
     }
 
+    @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        // Must call super: it delivers results to registerForActivityResult launchers
+        // (backup file pickers).
+        super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQUEST_CODE_NEW_SERVER) {
             if (resultCode == RESULT_OK) {
                 Server server = data.getParcelableExtra(AddServerActivity.EXTRA_SEVER);
