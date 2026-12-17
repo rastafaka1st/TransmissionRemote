@@ -16,7 +16,12 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # The gradle-wrapper.jar in the original repo does not match any official
+      # Gradle release, so we never run it and use an official Gradle instead.
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '7.5.1'
+          validate-wrappers: false
 
       # The original project reads Firebase keys from the developer's secrets.
       # This personal build uses a placeholder config; analytics collection is
@@ -62,8 +67,7 @@ jobs:
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+          gradle --no-daemon assembleDebug
 
       - name: Rename APK
         run: |
