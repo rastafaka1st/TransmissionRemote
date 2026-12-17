@@ -196,17 +196,69 @@ public class ServersActivity extends BaseActivity {
     }
 
     private void exportServers(android.net.Uri uri) {
-        try (OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
-            if (out == null) throw new IllegalStateException("Can't open " + uri);
-            String json = ServerBackup.export(new java.util.ArrayList<>(app.getServers()), app.getActiveServer());
-            out.write(json.getBytes(StandardCharsets.UTF_8));
-            new AlertDialog.Builder(this)
-                    .setMessage(R.string.servers_backup_saved)
-                    .setPositiveButton(android.R.string.ok, null)
-                    .show();
+        byte[] data;
+        try {
+            data = ServerBackup.export(new java.util.ArrayList<>(app.getServers()), app.getActiveServer())
+                    .getBytes(StandardCharsets.UTF_8);
         } catch (Exception e) {
-            Log.e(TAG, "Failed to save servers backup", e);
-            Toast.makeText(this, R.string.servers_backup_save_failed, Toast.LENGTH_LONG).show();
+            Log.e(TAG, "Failed to serialize servers", e);
+            showBackupError(e);
+            deleteDocumentQuietly(uri);
+            return;
+        }
+
+        // Not every storage provider supports the "wt" (write + truncate) mode,
+        // so fall back to plain "w" and then to a raw file descriptor.
+        Exception lastError = null;
+        for (String mode : new String[] {"wt", "w"}) {
+            try (OutputStream out = getContentResolver().openOutputStream(uri, mode)) {
+                if (out == null) throw new IllegalStateException("Can't open " + uri);
+                out.write(data);
+                out.flush();
+                lastError = null;
+                break;
+            } catch (Exception e) {
+                Log.w(TAG, "Failed to write backup with mode " + mode, e);
+                lastError = e;
+            }
+        }
+        if (lastError != null) {
+            try (android.os.ParcelFileDescriptor pfd = getContentResolver().openFileDescriptor(uri, "w");
+                 java.io.FileOutputStream out = new java.io.FileOutputStream(pfd.getFileDescriptor())) {
+                out.write(data);
+                out.getFD().sync();
+                lastError = null;
+            } catch (Exception e) {
+                Log.e(TAG, "Failed to write backup through file descriptor", e);
+                lastError = e;
+            }
+        }
+
+        if (lastError != null) {
+            showBackupError(lastError);
+            deleteDocumentQuietly(uri);
+            return;
+        }
+
+        new AlertDialog.Builder(this)
+                .setMessage(getString(R.string.servers_backup_saved_count, app.getServers().size(), data.length)
+                        + "\n\n" + getString(R.string.servers_backup_saved))
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
+    }
+
+    private void showBackupError(Exception e) {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.servers_backup_save_failed)
+                .setMessage(e.getClass().getSimpleName() + ": " + e.getMessage())
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
+    }
+
+    private void deleteDocumentQuietly(android.net.Uri uri) {
+        try {
+            android.provider.DocumentsContract.deleteDocument(getContentResolver(), uri);
+        } catch (Exception ignored) {
         }
     }
 

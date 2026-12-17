@@ -228,4 +228,5 @@
     <string name="servers_backup_restored">Восстановлено серверов: %d</string>
     <string name="servers_backup_restore_failed">Не удалось восстановить: файл не является копией серверов или повреждён</string>
     <string name="servers_backup_nothing_to_save">Нет серверов для сохранения</string>
+    <string name="servers_backup_saved_count">Сохранено серверов: %1$d (%2$d байт).</string>
 </resources>
