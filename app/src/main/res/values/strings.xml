@@ -328,4 +328,7 @@
     <string name="servers_backup_restore_failed">Could not restore: the file is not a server backup or is damaged</string>
     <string name="servers_backup_nothing_to_save">There are no servers to back up</string>
     <string name="servers_backup_saved_count">Servers saved: %1$d (%2$d bytes).</string>
+    <string name="crash_report_title">The app crashed last time</string>
+    <string name="crash_report_copy">Copy</string>
+    <string name="crash_report_copied">Error report copied</string>
 </resources>

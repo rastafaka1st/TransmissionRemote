@@ -77,6 +77,7 @@ class TransmissionRemote : Application(), OnSharedPreferenceChangeListener {
 
     override fun onCreate() {
         super.onCreate()
+        net.yupol.transmissionremote.app.crash.CrashReporter.install(this)
         ProcessLifecycleOwner.get().lifecycleScope.launch {
             preferencesRepository.getNightMode().collect { nightMode ->
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

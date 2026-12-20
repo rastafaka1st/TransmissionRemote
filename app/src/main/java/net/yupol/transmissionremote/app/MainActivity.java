@@ -231,6 +231,7 @@ public class MainActivity extends BaseSpiceActivity implements TorrentUpdater.To
         super.onCreate(savedInstanceState);
         logAppStartupTime();
         binding = DataBindingUtil.setContentView(this, R.layout.main_activity);
+        net.yupol.transmissionremote.app.crash.CrashReporter.showPendingReport(this);
 
         finishedTorrentsNotificationManager = new FinishedTorrentsNotificationManager(this);
 
