@@ -23,6 +23,7 @@ import net.yupol.transmissionremote.app.transport.TransportManager;
 import net.yupol.transmissionremote.app.transport.request.StartTorrentRequest;
 import net.yupol.transmissionremote.app.transport.request.StopTorrentRequest;
 import net.yupol.transmissionremote.app.transport.request.TorrentInfoGetRequest;
+import net.yupol.transmissionremote.app.transport.request.TorrentRemoveRequest;
 import net.yupol.transmissionremote.app.transport.request.TorrentSetRequest;
 
 import java.util.ArrayList;
@@ -155,13 +156,44 @@ public class AddedTorrentFilesDialogFragment extends FilePickerDialogFragment {
         });
     }
 
+    /** The torrent was added only a moment ago, so cancelling removes it with everything it has downloaded. */
     @Override
     protected void onPickerCancelled() {
-        if (!isStartRequested()) {
-            stopTorrent();
-        } else if (hasFiles()) {
-            getTransportManager().doRequest(new StartTorrentRequest(getTorrentId()), null);
-        }
+        final int id = getTorrentId();
+        final TransportManager transportManager = getTransportManager();
+        final Context appContext = requireContext().getApplicationContext();
+        transportManager.doRequest(new TorrentInfoGetRequest(id), new RequestListener<TorrentInfo>() {
+            @Override
+            public void onRequestSuccess(TorrentInfo info) {
+                if (info.getFiles() == null) return; // Already removed
+                // If there is more data than was downloaded, the files existed before the torrent was added
+                boolean hadData = info.getHaveValid() + info.getHaveUnchecked() > info.getDownloadedEver();
+                removeTorrent(transportManager, appContext, id, !hadData);
+            }
+
+            @Override
+            public void onRequestFailure(SpiceException spiceException) {
+                Log.e(TAG, "Failed to get torrent info", spiceException);
+                Toast.makeText(appContext, R.string.remove_failed, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private static void removeTorrent(TransportManager transportManager, Context appContext, int id, boolean removeData) {
+        transportManager.doRequest(new TorrentRemoveRequest(new int[] { id }, removeData), new RequestListener<Void>() {
+            @Override
+            public void onRequestSuccess(Void aVoid) {
+                Toast.makeText(appContext,
+                        removeData ? R.string.select_files_cancelled : R.string.select_files_cancelled_data_kept,
+                        Toast.LENGTH_LONG).show();
+            }
+
+            @Override
+            public void onRequestFailure(SpiceException spiceException) {
+                Log.e(TAG, "Failed to remove torrent", spiceException);
+                Toast.makeText(appContext, R.string.remove_failed, Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     private void stopTorrent() {

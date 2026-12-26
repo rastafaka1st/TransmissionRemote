@@ -344,8 +344,10 @@
     <string name="select_files_all">Select all</string>
     <string name="select_files_none">Clear all</string>
     <string name="select_files_after_adding">Select files after adding</string>
-    <string name="select_files_waiting">Waiting for the server to get the file list…\nIf you cancel, all files stay selected.</string>
+    <string name="select_files_waiting">Waiting for the server to get the file list…\nIf you cancel, the torrent will be removed.</string>
     <string name="select_files_single">There is only one file in this torrent</string>
     <string name="select_files_failed">Failed to apply the file selection. The torrent is paused.</string>
     <string name="crash_report_auto_copied">The error report has been copied to the clipboard.</string>
+    <string name="select_files_cancelled">Torrent removed with its data</string>
+    <string name="select_files_cancelled_data_kept">Torrent removed. Files that existed before were kept.</string>
 </resources>

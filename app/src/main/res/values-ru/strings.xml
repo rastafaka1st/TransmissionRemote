@@ -317,8 +317,10 @@
     <string name="select_files_all">Отметить все</string>
     <string name="select_files_none">Снять все</string>
     <string name="select_files_after_adding">Выбрать файлы после добавления</string>
-    <string name="select_files_waiting">Ждём, пока сервер получит список файлов…\nЕсли отменить, останутся выбраны все файлы.</string>
+    <string name="select_files_waiting">Ждём, пока сервер получит список файлов…\nЕсли отменить, торрент будет удалён.</string>
     <string name="select_files_single">В этом торренте только один файл</string>
     <string name="select_files_failed">Не удалось применить выбор файлов. Торрент стоит на паузе.</string>
     <string name="crash_report_auto_copied">Отчёт об ошибке уже скопирован в буфер обмена.</string>
+    <string name="select_files_cancelled">Торрент удалён вместе с данными</string>
+    <string name="select_files_cancelled_data_kept">Торрент удалён. Файлы, которые были на диске раньше, сохранены.</string>
 </resources>
