@@ -25,6 +25,7 @@ import net.yupol.transmissionremote.app.model.json.Torrent;
 import net.yupol.transmissionremote.app.model.json.TorrentInfo;
 import net.yupol.transmissionremote.app.model.json.Torrents;
 import net.yupol.transmissionremote.app.torrentlist.ChooseLocationDialogFragment;
+import net.yupol.transmissionremote.app.torrentlist.QueueActions;
 import net.yupol.transmissionremote.app.torrentlist.RemoveTorrentsDialogFragment;
 import net.yupol.transmissionremote.app.torrentlist.RenameDialogFragment;
 import net.yupol.transmissionremote.app.transport.BaseSpiceActivity;
@@ -292,6 +293,13 @@ public class TorrentDetailsActivity extends BaseSpiceActivity implements SaveCha
                 return true;
             case R.id.action_verify:
                 getTransportManager().doRequest(new VerifyTorrentRequest(torrent.getId()), null);
+                return true;
+            case R.id.action_queue_top:
+            case R.id.action_queue_up:
+            case R.id.action_queue_down:
+            case R.id.action_queue_bottom:
+                QueueActions.move(this, getTransportManager(),
+                        QueueActions.directionForMenuItem(item.getItemId()), null, torrent.getId());
                 return true;
             case R.id.action_reannounce:
                 getTransportManager().doRequest(new ReannounceTorrentRequest(torrent.getId()), null);

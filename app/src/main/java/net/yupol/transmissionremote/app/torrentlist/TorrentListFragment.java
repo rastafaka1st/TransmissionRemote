@@ -77,7 +77,6 @@ public class TorrentListFragment extends Fragment implements ChooseLocationDialo
     private static final String KEY_ACTION_MODE = "key_action_mode";
     private static final String KEY_SELECTION = "key_selection";
 
-    private static final String MAX_STRING = "999.9 MB/s";
     private static final Equals<Torrent> DISPLAYED_FIELDS_EQUALS_IMPL = new DisplayedFieldsEquals();
     private static final long UPDATE_REQUEST_DELAY = 500;
 
@@ -113,6 +112,7 @@ public class TorrentListFragment extends Fragment implements ChooseLocationDialo
     private MenuItem pauseMenuItem;
     private MenuItem startMenuItem;
     private MenuItem startNowMenuItem;
+    private MenuItem queueMenuItem;
     private MenuItem renameMenuItem;
     private MenuItem setLocationMenuItem;
     private MenuItem verifyMenuItem;
@@ -136,6 +136,7 @@ public class TorrentListFragment extends Fragment implements ChooseLocationDialo
             pauseMenuItem = menu.findItem(R.id.action_pause);
             startMenuItem = menu.findItem(R.id.action_start);
             startNowMenuItem = menu.findItem(R.id.action_start_now);
+            queueMenuItem = menu.findItem(R.id.action_queue);
             renameMenuItem = menu.findItem(R.id.action_rename);
             setLocationMenuItem = menu.findItem(R.id.action_set_location);
             verifyMenuItem = menu.findItem(R.id.action_verify);
@@ -184,6 +185,18 @@ public class TorrentListFragment extends Fragment implements ChooseLocationDialo
                     return true;
                 case R.id.action_verify:
                     transportManager.doRequest(new VerifyTorrentRequest(adapter.getSelectedItemsIds()), null);
+                    mode.finish();
+                    return true;
+                case R.id.action_queue_top:
+                case R.id.action_queue_up:
+                case R.id.action_queue_down:
+                case R.id.action_queue_bottom:
+                    QueueActions.move(requireContext(), transportManager,
+                            QueueActions.directionForMenuItem(item.getItemId()),
+                            () -> {
+                                if (torrentSelectedListener != null) torrentSelectedListener.onTorrentsMovedInQueue();
+                            },
+                            adapter.getSelectedItemsIds());
                     mode.finish();
                     return true;
                 case R.id.action_reannounce:
@@ -671,6 +684,7 @@ public class TorrentListFragment extends Fragment implements ChooseLocationDialo
                 pauseMenuItem.setEnabled(count > 0);
                 startMenuItem.setEnabled(count > 0);
                 startNowMenuItem.setEnabled(count > 0);
+                queueMenuItem.setEnabled(count > 0);
                 renameMenuItem.setEnabled(count == 1);
                 setLocationMenuItem.setEnabled(count > 0);
                 verifyMenuItem.setEnabled(count > 0);
@@ -776,7 +790,8 @@ public class TorrentListFragment extends Fragment implements ChooseLocationDialo
             downloadRateText = itemView.findViewById(R.id.download_rate);
             uploadRateText = itemView.findViewById(R.id.upload_rate);
             Rect bounds = new Rect();
-            downloadRateText.getPaint().getTextBounds(MAX_STRING, 0, MAX_STRING.length(), bounds);
+            String maxString = TextUtils.speedText((long) (999.9 * 1024 * 1024));
+            downloadRateText.getPaint().getTextBounds(maxString, 0, maxString.length(), bounds);
             int maxWidth = bounds.width();
             downloadRateText.setWidth(maxWidth);
             uploadRateText.setWidth(maxWidth);
@@ -819,6 +834,7 @@ public class TorrentListFragment extends Fragment implements ChooseLocationDialo
 
     public interface OnTorrentSelectedListener {
         void onTorrentSelected(Torrent torrent);
+        void onTorrentsMovedInQueue();
     }
 
     public interface ContextualActionBarListener {

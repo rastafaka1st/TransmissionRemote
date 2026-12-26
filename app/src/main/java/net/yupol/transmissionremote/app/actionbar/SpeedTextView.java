@@ -10,8 +10,6 @@ import androidx.annotation.DrawableRes;
 import androidx.appcompat.widget.AppCompatTextView;
 import androidx.core.widget.TextViewCompat;
 
-import com.google.common.base.Strings;
-
 import net.yupol.transmissionremote.app.R;
 import net.yupol.transmissionremote.app.utils.CheatSheet;
 import net.yupol.transmissionremote.app.utils.MetricsUtils;
@@ -41,7 +39,7 @@ public abstract class SpeedTextView extends AppCompatTextView {
     }
 
     private String speedText(long bytes) {
-        return Strings.padStart(TextUtils.displayableSize(bytes), 5, ' ') + "/s";
+        return TextUtils.speedText(bytes);
     }
 
     public static class DownloadSpeedTextView extends SpeedTextView {

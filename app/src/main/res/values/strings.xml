@@ -331,4 +331,23 @@
     <string name="crash_report_title">The app crashed last time</string>
     <string name="crash_report_copy">Copy</string>
     <string name="crash_report_copied">Error report copied</string>
+    <string name="action_queue">Queue</string>
+    <string name="action_queue_top">Move to top</string>
+    <string name="action_queue_up">Move up</string>
+    <string name="action_queue_down">Move down</string>
+    <string name="action_queue_bottom">Move to bottom</string>
+    <string name="queue_moved">Queue position changed</string>
+    <string name="queue_move_failed">Failed to change queue position</string>
+    <string name="select_files_title">Select files</string>
+    <string name="select_files_button">Files: %1$d of %2$d selected (%3$s)</string>
+    <string name="select_files_status">Selected: %1$d of %2$d (%3$s)</string>
+    <string name="select_files_all">Select all</string>
+    <string name="select_files_none">Clear all</string>
+    <string name="select_files_after_adding">Select files after adding</string>
+    <string name="select_files_waiting">Waiting for the server to get the file list…\nIf you cancel, the torrent will be removed.</string>
+    <string name="select_files_single">There is only one file in this torrent</string>
+    <string name="select_files_failed">Failed to apply the file selection. The torrent is paused.</string>
+    <string name="crash_report_auto_copied">The error report has been copied to the clipboard.</string>
+    <string name="select_files_cancelled">Torrent removed with its data</string>
+    <string name="select_files_cancelled_data_kept">Torrent removed. Files that existed before were kept.</string>
 </resources>

@@ -21,6 +21,22 @@
             android:showAsAction="never"
             app:showAsAction="never"
             tools:ignore="AppCompatResource" />
+        <item android:id="@+id/action_queue"
+            android:title="@string/action_queue"
+            android:showAsAction="never"
+            app:showAsAction="never"
+            tools:ignore="AppCompatResource">
+            <menu>
+                <item android:id="@+id/action_queue_top"
+                    android:title="@string/action_queue_top" />
+                <item android:id="@+id/action_queue_up"
+                    android:title="@string/action_queue_up" />
+                <item android:id="@+id/action_queue_down"
+                    android:title="@string/action_queue_down" />
+                <item android:id="@+id/action_queue_bottom"
+                    android:title="@string/action_queue_bottom" />
+            </menu>
+        </item>
         <item android:id="@+id/action_rename"
             android:title="@string/action_rename"
             android:showAsAction="never"
