@@ -14,8 +14,8 @@ android {
     defaultConfig {
         minSdkVersion 26
         targetSdkVersion 33
-        versionCode 91905
-        versionName '0.9.19-plus.5'
+        versionCode 91906
+        versionName '0.9.19-plus.6'
         applicationId 'net.yupol.transmissionremote.app.mod'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         testInstrumentationRunnerArguments clearPackageData: 'true'
