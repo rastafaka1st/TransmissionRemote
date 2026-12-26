@@ -31,6 +31,7 @@ import java.util.Locale;
 public final class CrashReporter {
 
     private static final String FILE_NAME = "last_crash.txt";
+    private static final int MAX_CLIPBOARD_LENGTH = 100_000;
 
     private CrashReporter() {}
 
@@ -39,14 +40,16 @@ public final class CrashReporter {
         final Thread.UncaughtExceptionHandler previous = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler((thread, throwable) -> {
             try {
-                save(appContext, thread, throwable);
+                String report = createReport(thread, throwable);
+                save(appContext, report);
+                copyToClipboard(appContext, report);
             } catch (Throwable ignored) {
             }
             if (previous != null) previous.uncaughtException(thread, throwable);
         });
     }
 
-    private static void save(Context context, Thread thread, Throwable throwable) throws Exception {
+    private static String createReport(Thread thread, Throwable throwable) {
         StringWriter sw = new StringWriter();
         PrintWriter pw = new PrintWriter(sw);
         pw.println("Time: " + new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date()));
@@ -57,8 +60,12 @@ public final class CrashReporter {
         pw.println();
         throwable.printStackTrace(pw);
         pw.flush();
+        return sw.toString();
+    }
+
+    private static void save(Context context, String report) throws Exception {
         try (FileOutputStream out = new FileOutputStream(new File(context.getFilesDir(), FILE_NAME))) {
-            out.write(sw.toString().getBytes(StandardCharsets.UTF_8));
+            out.write(report.getBytes(StandardCharsets.UTF_8));
         }
     }
 
@@ -76,17 +83,31 @@ public final class CrashReporter {
         }
     }
 
-    /** Shows the report of the previous crash, if there is one. */
+    /** @return whether the report has been copied */
+    private static boolean copyToClipboard(Context context, String report) {
+        try {
+            ClipboardManager clipboard = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (clipboard == null) return false;
+            // The clipboard can't accept very long texts
+            String text = report.length() > MAX_CLIPBOARD_LENGTH ? report.substring(0, MAX_CLIPBOARD_LENGTH) : report;
+            clipboard.setPrimaryClip(ClipData.newPlainText("crash report", text));
+            return true;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** Copies the report of the previous crash to the clipboard and shows it, if there is one. */
     public static void showPendingReport(@NonNull Activity activity) {
         final String report = takeReport(activity);
         if (report == null || report.isEmpty()) return;
+        boolean isCopied = copyToClipboard(activity, report);
+        String message = isCopied ? activity.getString(R.string.crash_report_auto_copied) + "\n\n" + report : report;
         new AlertDialog.Builder(activity)
                 .setTitle(R.string.crash_report_title)
-                .setMessage(report)
+                .setMessage(message)
                 .setPositiveButton(R.string.crash_report_copy, (dialog, which) -> {
-                    ClipboardManager clipboard = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
-                    if (clipboard != null) {
-                        clipboard.setPrimaryClip(ClipData.newPlainText("crash report", report));
+                    if (copyToClipboard(activity, report)) {
                         Toast.makeText(activity, R.string.crash_report_copied, Toast.LENGTH_SHORT).show();
                     }
                 })

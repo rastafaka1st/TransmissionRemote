@@ -14,6 +14,7 @@ import java.net.URLDecoder;
 import java.text.DateFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.Locale;
 
 import static java.util.Calendar.DAY_OF_YEAR;
 import static java.util.Calendar.YEAR;
@@ -40,17 +41,21 @@ public class TextUtils {
         return builder.toString();
     }
 
+    private static boolean isRussian() {
+        return "ru".equals(Locale.getDefault().getLanguage());
+    }
+
     public static String displayableSize(long bytes) {
         double kbytes = bytes/1024.0;
         if (kbytes < 1000)
-            return String.format("%.1f KB", kbytes);
+            return String.format("%.1f " + (isRussian() ? "КБ" : "KB"), kbytes);
 
         double mbytes = bytes/(1024.0*1024.0);
         if (mbytes < 1000)
-            return String.format("%.1f MB", mbytes);
+            return String.format("%.1f " + (isRussian() ? "МБ" : "MB"), mbytes);
 
         double gbytes = bytes/(1024.0*1024.0*1024.0);
-        return String.format("%.1f GB", gbytes);
+        return String.format("%.1f " + (isRussian() ? "ГБ" : "GB"), gbytes);
     }
 
     public static String displayableTime(final long timeInSeconds) {
@@ -58,6 +63,12 @@ public class TextUtils {
         long hours = SECONDS.toHours(timeInSeconds) % 24;
         long minutes = SECONDS.toMinutes(timeInSeconds) % 60;
         long seconds = timeInSeconds % 60;
+
+        if (isRussian()) {
+            if (days > 0) return days + " д " + hours + " ч";
+            if (hours > 0) return hours + " ч " + minutes + " мин";
+            return (minutes > 0 ? minutes + " мин " : "") + seconds + " с";
+        }
 
         StringBuilder b = new StringBuilder();
         if (days > 0) {
@@ -98,7 +109,7 @@ public class TextUtils {
     }
 
     public static String speedText(long bytes) {
-        return Strings.padStart(TextUtils.displayableSize(bytes), 5, ' ') + "/s";
+        return Strings.padStart(TextUtils.displayableSize(bytes), 5, ' ') + (isRussian() ? "/с" : "/s");
     }
 
     public static CharSequence linkifyMagnet(@Nullable String url) {

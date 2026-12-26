@@ -73,6 +73,18 @@
                     android:layout_width="@dimen/free_space_progress_bar_size"
                     android:layout_height="@dimen/free_space_progress_bar_size" />
             </FrameLayout>
+            <Button android:id="@+id/select_files_button"
+                style="?android:attr/buttonStyleSmall"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/default_padding"
+                android:textAllCaps="false"
+                android:visibility="gone"/>
+            <CheckBox android:id="@+id/select_files_after_adding_checkbox"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/select_files_after_adding"
+                android:visibility="gone"/>
             <CheckBox android:id="@+id/start_when_added_checkbox"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

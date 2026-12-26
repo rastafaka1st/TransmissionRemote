@@ -67,6 +67,7 @@ import net.yupol.transmissionremote.app.model.json.AddTorrentResult;
 import net.yupol.transmissionremote.app.model.json.ServerSettings;
 import net.yupol.transmissionremote.app.model.json.Torrent;
 import net.yupol.transmissionremote.app.notifications.FinishedTorrentsNotificationManager;
+import net.yupol.transmissionremote.app.opentorrent.AddedTorrentFilesDialogFragment;
 import net.yupol.transmissionremote.app.opentorrent.DownloadLocationDialogFragment;
 import net.yupol.transmissionremote.app.opentorrent.OpenAddressDialogFragment;
 import net.yupol.transmissionremote.app.opentorrent.OpenByDialogFragment;
@@ -137,6 +138,7 @@ public class MainActivity extends BaseSpiceActivity implements TorrentUpdater.To
     private static final String TAG_OPEN_TORRENT_DIALOG = "tag_open_torrent_dialog";
     private static final String TAG_OPEN_TORRENT_BY_ADDRESS_DIALOG = "tag_open_torrent_by_address_dialog";
     private static final String TAG_DOWNLOAD_LOCATION_DIALOG = "tag_download_location_dialog";
+    private static final String TAG_ADDED_TORRENT_FILES_DIALOG = "tag_added_torrent_files_dialog";
 
     private static final String MIME_TYPE_TORRENT = "application/x-bittorrent";
     private static final String SCHEME_MAGNET = "magnet";
@@ -911,6 +913,13 @@ public class MainActivity extends BaseSpiceActivity implements TorrentUpdater.To
     }
 
     @Override
+    public void onTorrentsMovedInQueue() {
+        if (isActivityResumed && torrentUpdater != null) {
+            torrentUpdater.scheduleUpdate(UPDATE_REQUEST_DELAY);
+        }
+    }
+
+    @Override
     public void onCABOpen() {
         drawer.getDrawerLayout().setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
     }
@@ -940,7 +949,11 @@ public class MainActivity extends BaseSpiceActivity implements TorrentUpdater.To
         switch (args.getInt(DownloadLocationDialogFragment.KEY_REQUEST_CODE)) {
             case DownloadLocationDialogFragment.REQUEST_CODE_BY_LOCAL_FILE:
                 getTransportManager().doRequest(
-                        new AddTorrentByFileRequest(args.getByteArray(DownloadLocationDialogFragment.KEY_FILE_BYTES), downloadDir, !startWhenAdded),
+                        new AddTorrentByFileRequest(
+                                args.getByteArray(DownloadLocationDialogFragment.KEY_FILE_BYTES),
+                                downloadDir,
+                                !startWhenAdded,
+                                args.getIntArray(DownloadLocationDialogFragment.KEY_UNWANTED_FILES)),
                         addTorrentResultListener);
                 break;
             case DownloadLocationDialogFragment.REQUEST_CODE_BY_REMOTE_FILE:
@@ -961,7 +974,28 @@ public class MainActivity extends BaseSpiceActivity implements TorrentUpdater.To
                 break;
             case DownloadLocationDialogFragment.REQUEST_CODE_BY_MAGNET:
                 String magnetUri = args.getString(DownloadLocationDialogFragment.KEY_MAGNET_URI);
-                if (magnetUri != null) {
+                if (magnetUri != null && args.getBoolean(DownloadLocationDialogFragment.KEY_SELECT_FILES_AFTER_ADDING)) {
+                    // A paused torrent can't receive its file list, so it's paused later if needed
+                    getTransportManager().doRequest(
+                            new AddTorrentByUrlRequest(magnetUri, downloadDir, false),
+                            new RequestListener<>() {
+                                @Override
+                                public void onRequestFailure(SpiceException spiceException) {
+                                    addTorrentResultListener.onRequestFailure(spiceException);
+                                }
+
+                                @Override
+                                public void onRequestSuccess(AddTorrentResult result) {
+                                    if (result.torrentAdded == null || getSupportFragmentManager().isStateSaved()) {
+                                        addTorrentResultListener.onRequestSuccess(result);
+                                        return;
+                                    }
+                                    AddedTorrentFilesDialogFragment
+                                            .newInstance(result.torrentAdded.getId(), startWhenAdded)
+                                            .show(getSupportFragmentManager(), TAG_ADDED_TORRENT_FILES_DIALOG);
+                                }
+                            });
+                } else if (magnetUri != null) {
                     getTransportManager().doRequest(
                             new AddTorrentByUrlRequest(magnetUri, downloadDir, !startWhenAdded),
                             addTorrentResultListener);

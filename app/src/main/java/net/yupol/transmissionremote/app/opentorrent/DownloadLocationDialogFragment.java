@@ -3,7 +3,10 @@ package net.yupol.transmissionremote.app.opentorrent;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.Spannable;
 import android.text.SpannableString;
@@ -32,6 +35,8 @@ import com.octo.android.robospice.request.listener.RequestListener;
 import net.yupol.transmissionremote.app.R;
 import net.yupol.transmissionremote.app.TransmissionRemote;
 import net.yupol.transmissionremote.app.databinding.DownloadLocationDialogBinding;
+import net.yupol.transmissionremote.app.model.TorrentFile;
+import net.yupol.transmissionremote.app.model.TorrentFileParser;
 import net.yupol.transmissionremote.app.model.json.FreeSpace;
 import net.yupol.transmissionremote.app.model.json.ServerSettings;
 import net.yupol.transmissionremote.app.server.Server;
@@ -42,9 +47,15 @@ import net.yupol.transmissionremote.app.transport.request.SessionGetRequest;
 import net.yupol.transmissionremote.app.utils.SimpleTextWatcher;
 import net.yupol.transmissionremote.app.utils.TextUtils;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.URL;
+import java.net.URLConnection;
+import java.util.Collections;
 import java.util.List;
 
-public class DownloadLocationDialogFragment extends DialogFragment {
+public class DownloadLocationDialogFragment extends DialogFragment implements SelectFilesDialogFragment.Host {
 
     private static final String TAG = DownloadLocationDialogFragment.class.getSimpleName();
 
@@ -55,6 +66,14 @@ public class DownloadLocationDialogFragment extends DialogFragment {
     public static final String KEY_FILE_BYTES = "key_file_bytes";
     public static final String KEY_FILE_URI = "key_file_uri";
     public static final String KEY_MAGNET_URI = "key_magnet_uri";
+    /** int[], indices of files that must not be downloaded */
+    public static final String KEY_UNWANTED_FILES = "key_unwanted_files";
+    /** boolean, whether to ask for files after the torrent is added */
+    public static final String KEY_SELECT_FILES_AFTER_ADDING = "key_select_files_after_adding";
+
+    private static final String TAG_SELECT_FILES_DIALOG = "tag_select_files_dialog";
+    private static final int REMOTE_FILE_TIMEOUT_MS = 15_000;
+    private static final int REMOTE_FILE_MAX_SIZE = 10 * 1024 * 1024;
 
     private static final String KEY_LOADING_IN_PROGRESS = "key_loading_in_progress";
 
@@ -67,10 +86,17 @@ public class DownloadLocationDialogFragment extends DialogFragment {
 
     private ListPopupWindow downloadLocationsPopup;
 
+    /** Content of a remote torrent file. Not saved in arguments because it may be too large. */
+    @Nullable private byte[] remoteFileBytes;
+    @Nullable private List<TorrentFile> torrentFiles;
+
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         app = TransmissionRemote.getApplication(requireContext());
+        if (requireArguments().getInt(KEY_REQUEST_CODE) == REQUEST_CODE_BY_REMOTE_FILE) {
+            retrieveRemoteFile();
+        }
     }
 
     @NonNull
@@ -145,6 +171,15 @@ public class DownloadLocationDialogFragment extends DialogFragment {
             }
         });
 
+        binding.selectFilesButton.setOnClickListener(v -> {
+            if (getChildFragmentManager().findFragmentByTag(TAG_SELECT_FILES_DIALOG) == null) {
+                new SelectFilesDialogFragment().show(getChildFragmentManager(), TAG_SELECT_FILES_DIALOG);
+            }
+        });
+        updateSelectFilesButton();
+        binding.selectFilesAfterAddingCheckbox.setVisibility(
+                requireArguments().getInt(KEY_REQUEST_CODE) == REQUEST_CODE_BY_MAGNET ? View.VISIBLE : View.GONE);
+
         List<Server> servers = app.getServers();
         if (servers.size() > 1) {
             Server activeServer = app.getActiveServer();
@@ -170,6 +205,79 @@ public class DownloadLocationDialogFragment extends DialogFragment {
         }
 
         return dialog;
+    }
+
+    @NonNull
+    @Override
+    public List<TorrentFile> getTorrentFiles() {
+        if (torrentFiles == null) {
+            byte[] bytes = remoteFileBytes != null ? remoteFileBytes : requireArguments().getByteArray(KEY_FILE_BYTES);
+            if (bytes == null) return Collections.emptyList();
+            torrentFiles = TorrentFileParser.parse(bytes);
+        }
+        return torrentFiles;
+    }
+
+    @Nullable
+    @Override
+    public int[] getUnwantedFiles() {
+        return requireArguments().getIntArray(KEY_UNWANTED_FILES);
+    }
+
+    @Override
+    public void onFilesSelected(@NonNull int[] unwanted) {
+        requireArguments().putIntArray(KEY_UNWANTED_FILES, unwanted);
+        updateSelectFilesButton();
+    }
+
+    private void updateSelectFilesButton() {
+        FilePickerDialogFragment.Selection selection =
+                FilePickerDialogFragment.Selection.of(getTorrentFiles(), getUnwantedFiles());
+        binding.selectFilesButton.setVisibility(selection.totalCount > 1 ? View.VISIBLE : View.GONE);
+        binding.selectFilesButton.setText(getString(R.string.select_files_button,
+                selection.selectedCount, selection.totalCount, TextUtils.displayableSize(selection.selectedSize)));
+    }
+
+    /**
+     * Downloads the torrent file in advance to show its files. If it fails, the torrent can still be
+     * added without selecting files.
+     */
+    private void retrieveRemoteFile() {
+        final Uri uri = requireArguments().getParcelable(KEY_FILE_URI);
+        if (uri == null) return;
+        final Handler mainHandler = new Handler(Looper.getMainLooper());
+        new Thread(() -> {
+            final byte[] bytes = downloadFile(uri.toString());
+            if (bytes == null || TorrentFileParser.parse(bytes).isEmpty()) return;
+            mainHandler.post(() -> {
+                if (!isAdded() || binding == null) return;
+                remoteFileBytes = bytes;
+                torrentFiles = null;
+                updateSelectFilesButton();
+            });
+        }, "Torrent file download").start();
+    }
+
+    @Nullable
+    private static byte[] downloadFile(String url) {
+        try {
+            URLConnection connection = new URL(url).openConnection();
+            connection.setConnectTimeout(REMOTE_FILE_TIMEOUT_MS);
+            connection.setReadTimeout(REMOTE_FILE_TIMEOUT_MS);
+            try (InputStream stream = connection.getInputStream()) {
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                byte[] buffer = new byte[8192];
+                int count;
+                while ((count = stream.read(buffer)) >= 0) {
+                    out.write(buffer, 0, count);
+                    if (out.size() > REMOTE_FILE_MAX_SIZE) return null;
+                }
+                return out.toByteArray();
+            }
+        } catch (IOException | RuntimeException e) {
+            Log.e(TAG, "Failed to retrieve torrent file", e);
+            return null;
+        }
     }
 
     private void showDownloadLocationSuggestions(Server server) {
@@ -239,8 +347,14 @@ public class DownloadLocationDialogFragment extends DialogFragment {
 
                 private void notifyListener() {
                     String downloadDir = binding.downloadLocationText.getText().toString();
+                    Bundle args = requireArguments();
+                    args.putBoolean(KEY_SELECT_FILES_AFTER_ADDING, binding.selectFilesAfterAddingCheckbox.isChecked());
+                    if (remoteFileBytes != null) {
+                        args.putInt(KEY_REQUEST_CODE, REQUEST_CODE_BY_LOCAL_FILE);
+                        args.putByteArray(KEY_FILE_BYTES, remoteFileBytes);
+                    }
                     listener.onDownloadLocationSelected(
-                            getArguments(),
+                            args,
                             downloadDir,
                             binding.startWhenAddedCheckbox.isChecked());
 
