@@ -1,6 +1,5 @@
 apply plugin: 'com.android.application'
-apply plugin: 'kotlin-android'
-apply plugin: 'kotlin-kapt'
+apply plugin: 'com.android.legacy-kapt'
 apply plugin: 'com.google.dagger.hilt.android'
 apply plugin: 'com.google.gms.google-services'
 apply plugin: 'com.google.firebase.crashlytics'
@@ -10,32 +9,29 @@ repositories {
 }
 
 android {
-    compileSdk 33
+    compileSdk = 34
     defaultConfig {
-        minSdkVersion 26
-        targetSdkVersion 33
-        versionCode 91906
-        versionName '0.9.19-plus.6'
-        applicationId 'net.yupol.transmissionremote.app.mod'
-        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        minSdk = 26
+        targetSdk = 33
+        versionCode = 91907
+        versionName = '0.9.19-plus.7'
+        applicationId = 'net.yupol.transmissionremote.app.mod'
+        testInstrumentationRunner = 'androidx.test.runner.AndroidJUnitRunner'
         testInstrumentationRunnerArguments clearPackageData: 'true'
     }
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_11
-        targetCompatibility JavaVersion.VERSION_11
-    }
-    kotlinOptions {
-        jvmTarget = '11'
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
     }
     signingConfigs {
         // Optional fixed key (from CI secrets) so every new APK installs as an update.
         personal {
             def ks = System.getenv('SIGNING_KEYSTORE_FILE')
             if (ks != null && new File(ks).exists()) {
-                storeFile file(ks)
-                storePassword System.getenv('SIGNING_STORE_PASSWORD')
-                keyAlias System.getenv('SIGNING_KEY_ALIAS')
-                keyPassword System.getenv('SIGNING_KEY_PASSWORD')
+                storeFile = file(ks)
+                storePassword = System.getenv('SIGNING_STORE_PASSWORD')
+                keyAlias = System.getenv('SIGNING_KEY_ALIAS')
+                keyPassword = System.getenv('SIGNING_KEY_PASSWORD')
             }
         }
     }
@@ -43,19 +39,14 @@ android {
         debug {
             manifestPlaceholders.crashlyticsEnabled = false
             if (signingConfigs.personal.storeFile != null) {
-                signingConfig signingConfigs.personal
+                signingConfig = signingConfigs.personal
             }
         }
         release {
-            minifyEnabled true
-            shrinkResources true
+            minifyEnabled = true
+            shrinkResources = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             manifestPlaceholders.crashlyticsEnabled = true
-
-            lintOptions {
-                disable 'MissingTranslation'
-                abortOnError false
-            }
         }
     }
     packagingOptions {
@@ -64,20 +55,23 @@ android {
         }
     }
 
-    dataBinding {
-        enabled true
+    lint {
+        disable 'MissingTranslation'
+        abortOnError = false
     }
 
     buildFeatures {
-        viewBinding true
+        buildConfig = true
+        dataBinding = true
+        viewBinding = true
     }
 
     testOptions {
-        execution 'ANDROIDX_TEST_ORCHESTRATOR'
+        execution = 'ANDROIDX_TEST_ORCHESTRATOR'
     }
 
     useLibrary 'org.apache.http.legacy'
-    namespace 'net.yupol.transmissionremote.app'
+    namespace = 'net.yupol.transmissionremote.app'
 }
 
 dependencies {
@@ -160,5 +154,5 @@ dependencies {
 }
 
 kapt {
-    correctErrorTypes true
+    correctErrorTypes = true
 }
