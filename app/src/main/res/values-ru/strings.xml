@@ -179,6 +179,7 @@
     <string name="stop_when_inactive">Остановить при неактивности в течение</string>
     <string name="tooltip_total_download_speed">Общая скорость скачивания</string>
     <string name="tooltip_total_upload_speed">Общая скорость раздачи</string>
+    <string name="current_speed_limits">Ограничения скорости: скачивание %1$s, раздача %2$s</string>
     <string name="tooltip_turtle_mode">Альтернативное ограничение скорости</string>
     <string name="torrent_added_successfully">Торрент успешно добавлен</string>
     <string name="torrent_finished_notification_sound_title">Звуки</string>

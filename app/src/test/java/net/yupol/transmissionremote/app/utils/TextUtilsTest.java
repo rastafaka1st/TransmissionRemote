@@ -78,6 +78,18 @@ public class TextUtilsTest {
     }
 
     @Test
+    public void testSpeedLimitText() {
+        assertThat(TextUtils.speedLimitText(0)).isEqualTo("0 KB/s");
+        assertThat(TextUtils.speedLimitText(999)).isEqualTo("999 KB/s");
+        assertThat(TextUtils.speedLimitText(1000)).isEqualTo("1 MB/s");
+        assertThat(TextUtils.speedLimitText(1250)).isEqualTo("1.25 MB/s");
+        assertThat(TextUtils.speedLimitText(5120)).isEqualTo("5.12 MB/s");
+        assertThat(TextUtils.speedLimitText(12500)).isEqualTo("12.5 MB/s");
+        assertThat(TextUtils.speedLimitText(100000)).isEqualTo("100 MB/s");
+        assertThat(TextUtils.speedLimitText(1500000)).isEqualTo("1.5 GB/s");
+    }
+
+    @Test
     public void testDisplayableTime() {
         assertThat(TextUtils.displayableTime(0)).isEqualTo("0s");
         assertThat(TextUtils.displayableTime(10)).isEqualTo("10s");

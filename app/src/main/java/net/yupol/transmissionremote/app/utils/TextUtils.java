@@ -12,6 +12,7 @@ import net.yupol.transmissionremote.app.TransmissionRemote;
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.text.DateFormat;
+import java.text.DecimalFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
@@ -110,6 +111,24 @@ public class TextUtils {
 
     public static String speedText(long bytes) {
         return Strings.padStart(TextUtils.displayableSize(bytes), 5, ' ') + (isRussian() ? "/с" : "/s");
+    }
+
+    /**
+     * Formats a speed limit the way the server counts it: Transmission uses 1000-based units,
+     * so a limit set to 5000 KB/s is exactly 5 MB/s.
+     */
+    public static String speedLimitText(int kbPerSec) {
+        String perSec = isRussian() ? "/с" : "/s";
+        if (kbPerSec < 1000) return kbPerSec + (isRussian() ? " КБ" : " KB") + perSec;
+
+        double mbPerSec = kbPerSec / 1000.0;
+        if (mbPerSec < 1000) return compactNumber(mbPerSec) + (isRussian() ? " МБ" : " MB") + perSec;
+
+        return compactNumber(mbPerSec / 1000.0) + (isRussian() ? " ГБ" : " GB") + perSec;
+    }
+
+    private static String compactNumber(double value) {
+        return new DecimalFormat(value < 10 ? "0.##" : "0.#").format(value);
     }
 
     public static CharSequence linkifyMagnet(@Nullable String url) {
