@@ -65,6 +65,10 @@ public class SessionSetRequest extends Request<Void> implements Parcelable {
         private Boolean altSpeedLimitEnabled;
         private Long altSpeedLimitDown;
         private Long altSpeedLimitUp;
+        private Boolean altSpeedTimeEnabled;
+        private Integer altSpeedTimeBegin;
+        private Integer altSpeedTimeEnd;
+        private Integer altSpeedTimeDays;
         private Boolean speedLimitDownEnabled;
         private Long speedLimitDown;
         private Boolean speedLimitUpEnabled;
@@ -84,6 +88,26 @@ public class SessionSetRequest extends Request<Void> implements Parcelable {
 
         public Builder setAltSpeedLimitUp(Long limit) {
             altSpeedLimitUp = limit;
+            return changedBuilder();
+        }
+
+        public Builder setAltSpeedTimeEnabled(boolean enabled) {
+            altSpeedTimeEnabled = enabled;
+            return changedBuilder();
+        }
+
+        public Builder setAltSpeedTimeBegin(int minutes) {
+            altSpeedTimeBegin = minutes;
+            return changedBuilder();
+        }
+
+        public Builder setAltSpeedTimeEnd(int minutes) {
+            altSpeedTimeEnd = minutes;
+            return changedBuilder();
+        }
+
+        public Builder setAltSpeedTimeDays(int days) {
+            altSpeedTimeDays = days;
             return changedBuilder();
         }
 
@@ -128,6 +152,18 @@ public class SessionSetRequest extends Request<Void> implements Parcelable {
                 }
                 if (altSpeedLimitUp != null) {
                     args.put("alt-speed-up", altSpeedLimitUp);
+                }
+                if (altSpeedTimeEnabled != null) {
+                    args.put("alt-speed-time-enabled", altSpeedTimeEnabled);
+                }
+                if (altSpeedTimeBegin != null) {
+                    args.put("alt-speed-time-begin", altSpeedTimeBegin);
+                }
+                if (altSpeedTimeEnd != null) {
+                    args.put("alt-speed-time-end", altSpeedTimeEnd);
+                }
+                if (altSpeedTimeDays != null) {
+                    args.put("alt-speed-time-day", altSpeedTimeDays);
                 }
                 if (speedLimitDownEnabled != null) {
                     args.put("speed-limit-down-enabled", speedLimitDownEnabled);

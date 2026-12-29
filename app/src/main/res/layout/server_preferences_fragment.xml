@@ -44,5 +44,10 @@
             android:layout_height="wrap_content"
             custom:disableable_limits="false"
             tools:ignore="missingPrefix"/>
+        <net.yupol.transmissionremote.app.preferences.AltSpeedScheduleView
+            android:id="@+id/alt_speed_schedule"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/default_padding"/>
     </LinearLayout>
 </ScrollView>

@@ -14,6 +14,10 @@ public class ServerSettings implements Parcelable {
     public static final String ALT_SPEED_LIMIT_DOWN = "alt-speed-down";
     public static final String ALT_SPEED_LIMIT_UP = "alt-speed-up";
     public static final String ALT_SPEED_LIMIT_ENABLED = "alt-speed-enabled";
+    public static final String ALT_SPEED_TIME_ENABLED = "alt-speed-time-enabled";
+    public static final String ALT_SPEED_TIME_BEGIN = "alt-speed-time-begin";
+    public static final String ALT_SPEED_TIME_END = "alt-speed-time-end";
+    public static final String ALT_SPEED_TIME_DAY = "alt-speed-time-day";
     public static final String DOWNLOAD_DIR = "download-dir";
     public static final String SEED_RATIO_LIMITED = "seedRatioLimited";
     public static final String SEED_RATIO_LIMIT = "seedRatioLimit";
@@ -42,6 +46,21 @@ public class ServerSettings implements Parcelable {
 
     @Key(ALT_SPEED_LIMIT_ENABLED)
     private boolean altSpeedLimitEnabled;
+
+    @Key(ALT_SPEED_TIME_ENABLED)
+    private boolean altSpeedTimeEnabled;
+
+    /** Minutes after midnight, server's local time */
+    @Key(ALT_SPEED_TIME_BEGIN)
+    private int altSpeedTimeBegin;
+
+    /** Minutes after midnight, server's local time */
+    @Key(ALT_SPEED_TIME_END)
+    private int altSpeedTimeEnd;
+
+    /** Bit mask of days, see {@link net.yupol.transmissionremote.app.preferences.AltSpeedDays} */
+    @Key(ALT_SPEED_TIME_DAY)
+    private int altSpeedTimeDays;
 
     @Key(DOWNLOAD_DIR)
     private String downloadDir;
@@ -76,6 +95,10 @@ public class ServerSettings implements Parcelable {
         altSpeedLimitDown = in.readInt();
         altSpeedLimitUp = in.readInt();
         altSpeedLimitEnabled = in.readByte() != 0;
+        altSpeedTimeEnabled = in.readByte() != 0;
+        altSpeedTimeBegin = in.readInt();
+        altSpeedTimeEnd = in.readInt();
+        altSpeedTimeDays = in.readInt();
         downloadDir = in.readString();
         seedRatioLimited = in.readByte() != 0;
         seedRatioLimit = in.readDouble();
@@ -125,6 +148,22 @@ public class ServerSettings implements Parcelable {
         return altSpeedLimitEnabled;
     }
 
+    public boolean isAltSpeedTimeEnabled() {
+        return altSpeedTimeEnabled;
+    }
+
+    public int getAltSpeedTimeBegin() {
+        return altSpeedTimeBegin;
+    }
+
+    public int getAltSpeedTimeEnd() {
+        return altSpeedTimeEnd;
+    }
+
+    public int getAltSpeedTimeDays() {
+        return altSpeedTimeDays;
+    }
+
     public String getDownloadDir() {
         return downloadDir;
     }
@@ -163,6 +202,10 @@ public class ServerSettings implements Parcelable {
                 ", altSpeedLimitDown=" + altSpeedLimitDown +
                 ", altSpeedLimitUp=" + altSpeedLimitUp +
                 ", altSpeedLimitEnabled=" + altSpeedLimitEnabled +
+                ", altSpeedTimeEnabled=" + altSpeedTimeEnabled +
+                ", altSpeedTimeBegin=" + altSpeedTimeBegin +
+                ", altSpeedTimeEnd=" + altSpeedTimeEnd +
+                ", altSpeedTimeDays=" + altSpeedTimeDays +
                 ", downloadDir='" + downloadDir + '\'' +
                 ", seedRatioLimited=" + seedRatioLimited +
                 ", seedRatioLimit=" + seedRatioLimit +
@@ -187,6 +230,10 @@ public class ServerSettings implements Parcelable {
         dest.writeInt(altSpeedLimitDown);
         dest.writeInt(altSpeedLimitUp);
         dest.writeByte((byte) (altSpeedLimitEnabled ? 1 : 0));
+        dest.writeByte((byte) (altSpeedTimeEnabled ? 1 : 0));
+        dest.writeInt(altSpeedTimeBegin);
+        dest.writeInt(altSpeedTimeEnd);
+        dest.writeInt(altSpeedTimeDays);
         dest.writeString(downloadDir);
         dest.writeByte((byte) (seedRatioLimited ? 1 : 0));
         dest.writeDouble(seedRatioLimit);
