@@ -104,6 +104,13 @@
     <string name="kbps">KB/s</string>
     <string name="turtle_speed_limits">Speed Limit mode</string>
     <string name="turtle_speed_limits_description">When enabled Speed Limit overrides the global bandwidth limits</string>
+    <string name="alt_speed_schedule">Turn on by schedule</string>
+    <string name="alt_speed_schedule_from">From</string>
+    <string name="alt_speed_schedule_to">to</string>
+    <string name="alt_speed_schedule_same_day">Server time is used</string>
+    <string name="alt_speed_schedule_next_day">Ends on the next day. Server time is used</string>
+    <string name="alt_speed_schedule_all_day">All day long on the selected days. Server time is used</string>
+    <string name="alt_speed_schedule_no_days">Select at least one day, otherwise the schedule will not work</string>
     <string name="preferences_update_failed">Failed to update server preferences</string>
     <string name="preferences_notifications_title">Notifications</string>
     <string name="preferences_notifications_summary">Torrent finished notifications</string>

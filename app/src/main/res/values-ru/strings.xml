@@ -142,6 +142,13 @@
     <string name="transfer_priority">Приоритет:</string>
     <string name="turtle_speed_limits">Альтернативное ограничение скорости</string>
     <string name="turtle_speed_limits_description">Отменяет общие настройки скорости</string>
+    <string name="alt_speed_schedule">Включать по расписанию</string>
+    <string name="alt_speed_schedule_from">С</string>
+    <string name="alt_speed_schedule_to">до</string>
+    <string name="alt_speed_schedule_same_day">Время указано по часам сервера</string>
+    <string name="alt_speed_schedule_next_day">Закончится на следующий день. Время указано по часам сервера</string>
+    <string name="alt_speed_schedule_all_day">Круглые сутки в выбранные дни. Время указано по часам сервера</string>
+    <string name="alt_speed_schedule_no_days">Выберите хотя бы один день, иначе расписание не сработает</string>
     <string name="unknown_error_message">Неизвестная ошибка</string>
     <string name="unlimited">Неограничено</string>
     <string name="server_port_hint">Порт</string>

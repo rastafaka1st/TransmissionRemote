@@ -21,6 +21,7 @@ import com.octo.android.robospice.persistence.exception.SpiceException;
 import com.octo.android.robospice.request.listener.RequestListener;
 
 import net.yupol.transmissionremote.app.R;
+import net.yupol.transmissionremote.app.TransmissionRemote;
 import net.yupol.transmissionremote.app.model.json.ServerSettings;
 import net.yupol.transmissionremote.app.torrentdetails.BandwidthLimitFragment;
 import net.yupol.transmissionremote.app.transport.BaseSpiceActivity;
@@ -39,6 +40,7 @@ public class ServerPreferencesFragment extends Fragment {
     private BandwidthLimitFragment globalBandwidthLimitFragment;
     private BandwidthLimitFragment altBandwidthLimitFragment;
     private TextView altLimitHeader;
+    private AltSpeedScheduleView altSpeedScheduleView;
     private TransportManager transportManager;
     private Menu menu;
 
@@ -66,6 +68,7 @@ public class ServerPreferencesFragment extends Fragment {
         altBandwidthLimitFragment = (BandwidthLimitFragment)
                 getChildFragmentManager().findFragmentById(R.id.alt_bandwidth_limit_fragment);
         altLimitHeader = view.findViewById(R.id.turtle_limit_header_text);
+        altSpeedScheduleView = view.findViewById(R.id.alt_speed_schedule);
 
         return view;
     }
@@ -142,6 +145,26 @@ public class ServerPreferencesFragment extends Fragment {
             builder.setAltSpeedLimitUp(altUploadLimit);
         }
 
+        boolean scheduleEnabled = altSpeedScheduleView.isScheduleEnabled();
+        if (serverSettings.isAltSpeedTimeEnabled() != scheduleEnabled) {
+            builder.setAltSpeedTimeEnabled(scheduleEnabled);
+        }
+
+        int scheduleBegin = altSpeedScheduleView.getBeginMinutes();
+        if (serverSettings.getAltSpeedTimeBegin() != scheduleBegin) {
+            builder.setAltSpeedTimeBegin(scheduleBegin);
+        }
+
+        int scheduleEnd = altSpeedScheduleView.getEndMinutes();
+        if (serverSettings.getAltSpeedTimeEnd() != scheduleEnd) {
+            builder.setAltSpeedTimeEnd(scheduleEnd);
+        }
+
+        int scheduleDays = altSpeedScheduleView.getDays();
+        if (serverSettings.getAltSpeedTimeDays() != scheduleDays) {
+            builder.setAltSpeedTimeDays(scheduleDays);
+        }
+
         return builder;
     }
 
@@ -173,6 +196,12 @@ public class ServerPreferencesFragment extends Fragment {
 
         altBandwidthLimitFragment.setDownloadLimit(altLimitDown);
         altBandwidthLimitFragment.setUploadLimit(altLimitUp);
+
+        altSpeedScheduleView.setSchedule(
+                serverSettings.isAltSpeedTimeEnabled(),
+                serverSettings.getAltSpeedTimeBegin(),
+                serverSettings.getAltSpeedTimeEnd(),
+                serverSettings.getAltSpeedTimeDays());
 
         int turtleImage = isAltLimitEnabled ? R.drawable.ic_turtle_active : R.drawable.ic_turtle_black;
         altLimitHeader.setCompoundDrawablesWithIntrinsicBounds(turtleImage, 0, 0, 0);
@@ -210,6 +239,12 @@ public class ServerPreferencesFragment extends Fragment {
             public void onRequestSuccess(ServerSettings settings) {
                 serverSettings = settings;
                 updateUi();
+                // Server switches the speed limit mode right away when the schedule is changed
+                Activity activity = getActivity();
+                if (activity != null) {
+                    ((TransmissionRemote) activity.getApplication())
+                            .setSpeedLimitEnabled(settings.isAltSpeedLimitEnabled());
+                }
                 Toast.makeText(getActivity(), getString(R.string.saved), Toast.LENGTH_SHORT).show();
                 saveFinished();
             }
