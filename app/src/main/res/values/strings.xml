@@ -278,6 +278,7 @@
     <string name="network_error_message_unauthorized">Unauthorized access. Check username and password in server settings.</string>
     <string name="error_retrieve_torrent_details">Can\'t retrieve torrent details. Try again</string>
 
+    <string name="current_speed_limits">Speed limits: download %1$s, upload %2$s</string>
     <string name="tooltip_turtle_mode">Speed limit mode</string>
     <string name="tooltip_total_download_speed">Total download speed</string>
     <string name="tooltip_total_upload_speed">Total upload speed</string>

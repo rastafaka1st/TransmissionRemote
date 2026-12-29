@@ -57,6 +57,7 @@ import com.octo.android.robospice.request.listener.RequestListener;
 
 import net.yupol.transmissionremote.app.actionbar.ActionBarNavigationAdapter;
 import net.yupol.transmissionremote.app.actionbar.SpeedTextView;
+import net.yupol.transmissionremote.app.actionbar.SpeedLimitsView;
 import net.yupol.transmissionremote.app.actionbar.TurtleModeButton;
 import net.yupol.transmissionremote.app.databinding.MainActivityBinding;
 import net.yupol.transmissionremote.app.drawer.FreeSpaceFooterDrawerItem;
@@ -166,6 +167,10 @@ public class MainActivity extends BaseSpiceActivity implements TorrentUpdater.To
 
     private MenuItem turtleModeItem;
     private TurtleModeButton turtleModeButton;
+    private SpeedLimitsView speedLimitsView;
+    /** Last settings received from {@link #lastServerSettingsOwner} */
+    private ServerSettings lastServerSettings;
+    private Server lastServerSettingsOwner;
     private SpeedTextView downloadSpeedView;
     private SpeedTextView uploadSpeedView;
 
@@ -293,6 +298,7 @@ public class MainActivity extends BaseSpiceActivity implements TorrentUpdater.To
         bottomToolbar = findViewById(R.id.bottom_toolbar);
         if (bottomToolbar == null) return;
 
+        speedLimitsView = bottomToolbar.findViewById(R.id.speed_limits_view);
         turtleModeButton = bottomToolbar.findViewById(R.id.turtle_mode_button);
         turtleModeButton.setEnableChangedListener(isEnabled -> {
             if (isEnabled == application.isSpeedLimitEnabled()) return;
@@ -851,6 +857,7 @@ public class MainActivity extends BaseSpiceActivity implements TorrentUpdater.To
     @Override
     public void speedLimitEnabledChanged(boolean isEnabled) {
         updateTurtleModeActionIcon();
+        updateSpeedLimitsView();
     }
 
     @Override
@@ -1063,6 +1070,7 @@ public class MainActivity extends BaseSpiceActivity implements TorrentUpdater.To
     }
 
     private void startPreferencesUpdateTimer() {
+        final Server server = application.getActiveServer();
         prefsUpdateTimer = new Timer("Preferences update timer");
         prefsUpdateTimer.scheduleAtFixedRate(new TimerTask() {
             @Override
@@ -1075,6 +1083,8 @@ public class MainActivity extends BaseSpiceActivity implements TorrentUpdater.To
 
                     @Override
                     public void onRequestSuccess(ServerSettings serverSettings) {
+                        lastServerSettings = serverSettings;
+                        lastServerSettingsOwner = server;
                         application.setSpeedLimitEnabled(serverSettings.isAltSpeedLimitEnabled());
                         application.defaultDownloadDir = serverSettings.getDownloadDir();
                         if (drawer != null && !drawer.switchedDrawerContent()) {
@@ -1153,6 +1163,14 @@ public class MainActivity extends BaseSpiceActivity implements TorrentUpdater.To
         if (turtleModeButton != null) {
             turtleModeButton.setEnabled(application.isSpeedLimitEnabled());
         }
+    }
+
+    private void updateSpeedLimitsView() {
+        if (speedLimitsView == null) return;
+
+        Server activeServer = application.getActiveServer();
+        boolean isKnown = activeServer != null && activeServer.equals(lastServerSettingsOwner);
+        speedLimitsView.setLimits(isKnown ? lastServerSettings : null, application.isSpeedLimitEnabled());
     }
 
     private void updateSpeedLimitServerPrefs() {

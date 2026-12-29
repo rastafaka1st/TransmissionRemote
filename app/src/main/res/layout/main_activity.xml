@@ -35,6 +35,11 @@
                     custom:src_enabled="@drawable/ic_turtle_active"
                     custom:src_disabled="@drawable/ic_turtle_default"
                     custom:enabled="true"/>
+                <net.yupol.transmissionremote.app.actionbar.SpeedLimitsView
+                    android:id="@+id/speed_limits_view"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"/>
             </androidx.appcompat.widget.Toolbar>
         </LinearLayout>
 
